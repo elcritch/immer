@@ -17,3 +17,4 @@ when isMainModule:
 
   let y = Foo(fieldA: 33).toImmutable()
   echo "y: ", y
+
