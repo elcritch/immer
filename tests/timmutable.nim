@@ -9,6 +9,9 @@ type
   Bar = ref object
     fieldA*: int
 
+immutableType Foo
+immutableType Bar
+    
 suite "immutable":
 
   test "basics":
@@ -21,5 +24,3 @@ suite "immutable":
 
   test "wrapper":
 
-    immutableType Foo
-    
