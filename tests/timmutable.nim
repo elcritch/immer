@@ -21,8 +21,6 @@ proc `=copy`*(a: var Foo; b: Foo) =
   echo "copy foo: ", b.fieldA
   a.fieldA = b.fieldA
 
-
-
 immutable Foo
 immutable Bar
 immutable BazFoo
