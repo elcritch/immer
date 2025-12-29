@@ -22,7 +22,7 @@ macro immutable*(tp: typed) =
   td.expectKind(nnkTypeDef)
   var recList = td[2]
   if recList.kind == nnkRefTy:
-    recList = recList[0]
+    recList = recList[0][2]
   elif recList.kind == nnkObjectTy:
     recList = recList[2]
   else:
