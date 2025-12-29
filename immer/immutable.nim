@@ -13,6 +13,9 @@ proc toImmutable*[T](val: sink T): Immutable[T] =
 template toImmutableCursor*[T](val: T): ImmutableCursor[T] =
   result = ImmutableCursor[T](val: val)
 
+proc `{}`*[T](imm: Immutable[T]): ImmutableCursor[T] =
+  result = ImmutableCursor[T](val: imm.val)
+
 proc getField(field: NimNode): tuple[name: NimNode, typ: NimNode, isPublic: bool] =
   field.expectKind(nnkIdentDefs)
   result.typ = field[1]
@@ -82,10 +85,12 @@ macro immutable*(tp: typed) =
         when isObj(typeof(`ftp`)):
           proc `id`*(imm: Immutable[`tp`]): Immutable[`ftp`] =
             result = toImmutable(imm.val.`id`)
-          proc `idCur`*(imm: Immutable[`tp`]): ImmutableCursor[`ftp`] =
+          proc `id`*(imm: ImmutableCursor[`tp`]): ImmutableCursor[`ftp`] =
             result = ImmutableCursor[`ftp`](val: imm.val.`id`)
         else:
           proc `id`*(imm: Immutable[`tp`]): `ftp` =
+            result = imm.val.`id`
+          proc `id`*(imm: ImmutableCursor[`tp`]): `ftp` =
             result = imm.val.`id`
 
   result = newStmtList(getters)

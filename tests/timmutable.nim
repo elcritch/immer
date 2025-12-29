@@ -15,6 +15,13 @@ type
   BazBar = object
     fieldB*: Bar
 
+proc `=copy`*(a: var Foo; b: Foo) =
+  # do nothing for self-assignments:
+  echo "copy foo: ", b.fieldA
+  a.fieldA = b.fieldA
+
+
+
 immutable Foo
 immutable Bar
 immutable BazFoo
@@ -50,12 +57,20 @@ suite "immutable":
 
   test "wrapper":
 
-    let x = toImmutable(BazFoo(fieldB: Foo(fieldA: 10)))
+    let x = toImmutable(BazFoo(fieldB: Foo(fieldA: 11)))
 
     check not compiles(x.val)
     check not compiles(x.val.fieldA)
 
     #y.fieldA = 30
     check x.fieldB is Immutable[Foo]
-    check x.fieldB.fieldA == 10
+    check x.fieldB.fieldA == 11
+
+  test "wrapper cursor":
+
+    let x = toImmutable(BazFoo(fieldB: Foo(fieldA: 13)))
+    check x{}.fieldB.fieldA == 13
+    let y = x{}.fieldB
+    echo "Y: ", typeof(y)
+    echo "Y: ", y
 
