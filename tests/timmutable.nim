@@ -41,3 +41,8 @@ suite "immutable":
     check x.fieldB is Immutable[Foo]
     check x.fieldB.fieldA == 10
 
+  test "hasMut":
+
+    check hasMut(int) == false
+    check hasMut(Foo) == false
+

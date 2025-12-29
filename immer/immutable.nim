@@ -14,11 +14,15 @@ proc getField(field: NimNode): tuple[name: NimNode, typ: NimNode, isPublic: bool
     result.isPublic = true
     result.name = field[0][1]
 
-proc hasMut*[T](tp: T): bool {.compileTime.} =
-  if tp is object or tp is ref or tp is tuple:
-    result = true
-    for v in fields(tp):
+proc hasMut*[T](tp: typedesc[T]): bool {.compileTime.} =
+  when T is ref:
+    return true
+  elif T is object or T is ref or T is tuple:
+    var obj: T
+    for v in fields(obj):
       echo "V: ", typeof(v)
+      if hasMut(typeof(v)):
+        return true
 
 template immRetType*(tp: typed): auto =
   when tp is object or tp is ref or tp is tuple:
