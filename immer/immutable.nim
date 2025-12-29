@@ -7,9 +7,30 @@ type
 proc toImmutable*[T](val: sink T): Immutable[T] =
   result = Immutable[T](val: val)
 
-macro immutable*(x: typed) =
-  let td = x.getImpl()
-  echo "Immutable Type: ", x.treeRepr
-  echo "Immutable Type:impl: ", x.getImpl.treeRepr
+proc getField(field: NimNode): tuple[name: string, kind: NimNode, isPublic: bool] =
+  field.expectKind(nnkIdentDefs)
+  result.kind = field[1]
+  if field[0].kind == nnkPostfix:
+    result.isPublic = true
+    result.name = field[0][1].strVal
 
-  td.expectKind(TypeDef)
+macro immutable*(tp: typed) =
+  echo "Immutable Type: ", tp.treeRepr
+
+  let td = tp.getImpl()
+  echo "Immutable Type:impl: ", td.treeRepr
+  td.expectKind(nnkTypeDef)
+  var recList = td[2]
+  if recList.kind == nnkRefTy:
+    recList = recList[0]
+  elif recList.kind == nnkObjectTy:
+    recList = recList[2]
+  else:
+    error("unexpected type: " & recList.repr)
+
+  echo "Immutable Type:recList: ", recList.treeRepr
+
+  for identDef in recList:
+    echo "Immutable Type:identDef : ", identDef .treeRepr
+    let field = identDef.getField()
+    echo "Field: ", field
