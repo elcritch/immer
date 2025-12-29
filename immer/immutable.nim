@@ -43,9 +43,11 @@ macro immutable*(tp: typed) =
     if field.isPublic:
       getters.add quote do:
         when `ftp` is object or `ftp` is ref:
+          static: echo "FTP IS OBJ"
           proc `id`*(imm: Immutable[`tp`]): Immutable[`ftp`] =
             toImmutable(imm.val.`id`)
         else:
+          static: echo "FTP IS NOT OBJ"
           proc `id`*(imm: Immutable[`tp`]): `ftp` =
             imm.val.`id`
 

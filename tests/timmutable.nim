@@ -10,7 +10,7 @@ type
     fieldA*: int
 
   Baz = object
-    fieldA*: Foo
+    fieldB*: Foo
 
 immutable Foo
 immutable Bar
@@ -32,5 +32,12 @@ suite "immutable":
 
   test "wrapper":
 
-    let x = toImmutable(Foo(fieldA: 10))
+    let x = toImmutable(Baz(fieldB: Foo(fieldA: 10)))
+
+    check not compiles(x.val)
+    check not compiles(x.val.fieldA)
+
+    #y.fieldA = 30
+    check x.fieldB is Immutable[Foo]
+    check x.fieldB.fieldA == 10
 
