@@ -37,7 +37,6 @@ proc immHasMut*[T](tp: typedesc[T]): bool {.compileTime.} =
   elif T is object or T is ref or T is tuple:
     var obj: T
     for v in fields(obj):
-      echo "V: ", typeof(v)
       if immHasMut(typeof(v)):
         return true
 
@@ -63,7 +62,6 @@ proc fromImmutableCursor*[T](imm: T): T =
   result = imm
 
 macro `{}`*[T](imm: Immutable[T], x: untyped): auto =
-  echo "REF: ", x.treeRepr
   result = newStmtList()
 
   var parent = x
@@ -75,14 +73,9 @@ macro `{}`*[T](imm: Immutable[T], x: untyped): auto =
   parent[0] = newTree(nnkDotExpr, z, y)
   result = quote do: fromImmutableCursor(`parent`)
 
-  echo "RESULT: ", result.treeRepr
-  echo "RESULT:code: ", result.repr
-
 macro immutable*(tp: typed) =
-  echo "\nImmutable Type: ", tp.treeRepr
 
   let td = tp.getImpl()
-  #echo "Immutable Type:impl: ", td.treeRepr
   td.expectKind(nnkTypeDef)
   var recList = td[2]
   if recList.kind == nnkRefTy:
@@ -92,19 +85,14 @@ macro immutable*(tp: typed) =
   else:
     error("unexpected type: " & recList.repr)
 
-  #echo "Immutable Type:recList: ", recList.treeRepr
   var childImmutes = newStmtList()
   var getters = newStmtList()
 
   for identDef in recList:
-    #echo "Immutable Type:identDef : ", identDef .treeRepr
     let field = identDef.getField()
-    echo "Field: ", field
     let id = field.name
     let idCur = ident(id.strVal & "Cur")
     let ftp = field.typ
-    echo "ID: ", id.treeRepr
-    echo "FTP: ", ftp.treeRepr
     if field.isPublic:
       getters.add quote do:
         when immIsObj(typeof(`ftp`)):
@@ -119,4 +107,4 @@ macro immutable*(tp: typed) =
             result = imm.val.`id`
 
   result = newStmtList(getters)
-  echo "RESULTS:\n", result.repr()
+  #echo "RESULTS:\n", result.repr()
