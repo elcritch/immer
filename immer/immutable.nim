@@ -64,14 +64,17 @@ proc fromImmutableCursor*[T](imm: T): T =
 macro `{}`*[T](imm: Immutable[T], x: untyped): auto =
   result = newStmtList()
 
-  var parent = x
-  while parent.len() > 0 and parent[0].kind == nnkDotExpr:
-    parent = parent[0]
+  if x.kind == nnkDotExpr:
+    var parent = x
+    while parent.len() > 0 and parent[0].kind == nnkDotExpr:
+      parent = parent[0]
+    let y = parent[0]
+    let z = quote do: toCursor(`imm`)
+    parent[0] = newTree(nnkDotExpr, z, y)
+    result = quote do: fromImmutableCursor(`parent`)
+  elif x.kind == nnkIdent:
+    result = newTree(nnkDotExpr, imm, x)
 
-  let y = parent[0]
-  let z = quote do: toCursor(`imm`)
-  parent[0] = newTree(nnkDotExpr, z, y)
-  result = quote do: fromImmutableCursor(`parent`)
 
 macro immutable*(tp: typed) =
 

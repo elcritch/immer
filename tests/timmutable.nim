@@ -71,5 +71,8 @@ suite "immutable":
 
     let z = x{fieldB.fieldA}
     echo "Z: ", z
-
+    echo typeof x{fieldB}
+    echo typeof x{fieldB.fieldA}
+    check x{fieldB} == toImmutable(Foo(fieldA: 13))
+    check x{fieldB.fieldA} == 13
 
