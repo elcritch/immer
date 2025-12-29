@@ -7,6 +7,25 @@ type
   ImmutableCursor*[T] = object
     val {.cursor.}: T
 
+proc `=destroy`*[T](x: var ImmutableCursor[T]) =
+  echo "destroy: ImmutableCursor: ", x
+
+proc `=wasMoved`*[T](x: var ImmutableCursor[T]) =
+  echo "wasMoved: ImmutableCursor: ", x
+
+proc `=copy`*[T](a: var ImmutableCursor[T]; b: ImmutableCursor[T]) =
+  echo "copy: ImmutableCursor: ", b
+
+proc `=sink`*[T](a: var ImmutableCursor[T]; b: ImmutableCursor[T]) =
+  # move assignment, optional.
+  # Compiler is using `=destroy` and `copyMem` when not provided
+  echo "sink: ImmutableCursor: ", b
+  `=destroy`(a)
+  a.val = b.val
+
+proc `=dup`*[T](a: ImmutableCursor[T]): ImmutableCursor[T] {.nodestroy.} =
+  echo "dup: ImmutableCursor: ", a
+
 proc toImmutable*[T](val: sink T): Immutable[T] =
   result = Immutable[T](val: val)
 

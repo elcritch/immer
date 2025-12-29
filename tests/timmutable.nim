@@ -17,6 +17,7 @@ type
 
 proc `=copy`*(a: var Foo; b: Foo) =
   # do nothing for self-assignments:
+  `=destroy`(a)
   echo "copy foo: ", b.fieldA
   a.fieldA = b.fieldA
 
@@ -68,9 +69,11 @@ suite "immutable":
 
   test "wrapper cursor":
 
-    let x = toImmutable(BazFoo(fieldB: Foo(fieldA: 13)))
+    var x = toImmutable(BazFoo(fieldB: Foo(fieldA: 13)))
     check x{}.fieldB.fieldA == 13
+    echo "..."
     let y = x{}.fieldB
     echo "Y: ", typeof(y)
     echo "Y: ", y
+
 
