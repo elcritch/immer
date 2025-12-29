@@ -42,12 +42,12 @@ macro immutable*(tp: typed) =
     echo "FTP: ", ftp.treeRepr
     if field.isPublic:
       getters.add quote do:
-        proc `id`*(imm: Immutable[`tp`]): `ftp` =
-          imm.val.`id`
-    else:
-      getters.add quote do:
-        proc `id`*(imm: Immutable[`tp`]): `ftp` =
-          imm.val.`id`
+        when `ftp` is object or `ftp` is ref:
+          proc `id`*(imm: Immutable[`tp`]): Immutable[`ftp`] =
+            toImmutable(imm.val.`id`)
+        else:
+          proc `id`*(imm: Immutable[`tp`]): `ftp` =
+            imm.val.`id`
 
   result = newStmtList(getters)
   echo "RESULTS:\n", result.repr()
