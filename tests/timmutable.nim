@@ -20,8 +20,22 @@ immutable Bar
 immutable BazFoo
 immutable BazBar
 
-suite "immutable":
+suite "immutable types":
+  test "isObj":
 
+    check isObj(int) == false
+    check isObj(Foo) == true
+    check isObj(BazFoo) == true
+    check isObj(BazBar) == true
+
+  test "hasMut":
+    check hasMut(int) == false
+    check hasMut(Foo) == false
+    check hasMut(BazFoo) == false
+    check hasMut(BazBar) == true
+
+
+suite "immutable":
   test "basics":
 
     let y = Foo(fieldA: 33).toImmutable()
@@ -44,17 +58,4 @@ suite "immutable":
     #y.fieldA = 30
     check x.fieldB is Immutable[Foo]
     check x.fieldB.fieldA == 10
-
-  test "isObj":
-
-    check isObj(int) == false
-    check isObj(Foo) == true
-    check isObj(BazFoo) == true
-    check isObj(BazBar) == true
-
-  test "hasMut":
-    check hasMut(int) == false
-    check hasMut(Foo) == false
-    check hasMut(BazFoo) == false
-    check hasMut(BazBar) == true
 

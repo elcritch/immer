@@ -4,8 +4,14 @@ type
   Immutable*[T] = object
     val: T
 
+  ImmutableCursor*[T] = object
+    val {.cursor.}: T
+
 proc toImmutable*[T](val: sink T): Immutable[T] =
   result = Immutable[T](val: val)
+
+template toImmutableCursor*[T](val: T): ImmutableCursor[T] =
+  result = ImmutableCursor[T](val: val)
 
 proc getField(field: NimNode): tuple[name: NimNode, typ: NimNode, isPublic: bool] =
   field.expectKind(nnkIdentDefs)
@@ -67,6 +73,7 @@ macro immutable*(tp: typed) =
     let field = identDef.getField()
     echo "Field: ", field
     let id = field.name
+    let idCur = ident(id.strVal & "Cur")
     let ftp = field.typ
     echo "ID: ", id.treeRepr
     echo "FTP: ", ftp.treeRepr
@@ -75,6 +82,8 @@ macro immutable*(tp: typed) =
         when isObj(typeof(`ftp`)):
           proc `id`*(imm: Immutable[`tp`]): Immutable[`ftp`] =
             result = toImmutable(imm.val.`id`)
+          proc `idCur`*(imm: Immutable[`tp`]): ImmutableCursor[`ftp`] =
+            result = ImmutableCursor[`ftp`](val: imm.val.`id`)
         else:
           proc `id`*(imm: Immutable[`tp`]): `ftp` =
             result = imm.val.`id`
