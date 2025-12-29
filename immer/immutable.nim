@@ -13,7 +13,7 @@ proc toImmutable*[T](val: sink T): Immutable[T] =
 template toImmutableCursor*[T](val: T): ImmutableCursor[T] =
   ImmutableCursor[T](val: val)
 
-proc toCursor*[T](imm: Immutable[T]): ImmutableCursor[T] =
+proc toCursor[T](imm: Immutable[T]): ImmutableCursor[T] =
   result = ImmutableCursor[T](val: imm.val)
 
 proc getField(field: NimNode): tuple[name: NimNode, typ: NimNode, isPublic: bool] =

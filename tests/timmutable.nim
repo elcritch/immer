@@ -70,14 +70,11 @@ suite "immutable":
   test "wrapper cursor":
 
     var x = toImmutable(BazFoo(fieldB: Foo(fieldA: 13)))
-    check x.toCursor.fieldB.fieldA == 13
-    echo "..."
-    let y = x.toCursor.fieldB
-    echo "Y: ", typeof(y)
-    echo "Y: ", y
-
-    #echo typeof x{fieldB}
-    echo typeof x{fieldB.fieldA}
+    #check x.toCursor.fieldB.fieldA == 13
+    #echo "..."
+    #let y = x.toCursor.fieldB
+    #echo "Y: ", typeof(y)
+    #echo "Y: ", y
 
     let z = x{fieldB.fieldA}
     echo "Z: ", z
