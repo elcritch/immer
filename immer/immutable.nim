@@ -9,4 +9,5 @@ proc toImmutable*[T](val: sink T): Immutable[T] =
 
 macro immutable*(x: typed) =
   echo "Immutable Type: ", x.treeRepr
+  echo "Immutable Type:impl: ", x.getImpl.treeRepr
 
