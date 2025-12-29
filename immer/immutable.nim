@@ -14,6 +14,14 @@ proc getField(field: NimNode): tuple[name: NimNode, typ: NimNode, isPublic: bool
     result.isPublic = true
     result.name = field[0][1]
 
+proc isObj*[T](tp: typedesc[T]): bool {.compileTime.} =
+  when T is ref:
+    return true
+  elif T is object or T is ref or T is tuple:
+    return true
+  else:
+    return false
+
 proc hasMut*[T](tp: typedesc[T]): bool {.compileTime.} =
   when T is ref:
     return true
@@ -64,8 +72,12 @@ macro immutable*(tp: typed) =
     echo "FTP: ", ftp.treeRepr
     if field.isPublic:
       getters.add quote do:
-        proc `id`*(imm: Immutable[`tp`]): immRetType(`ftp`) =
-          result.setImmutable(imm.val.`id`)
+        when isObj(typeof(`ftp`)):
+          proc `id`*(imm: Immutable[`tp`]): Immutable[`ftp`] =
+            result = toImmutable(imm.val.`id`)
+        else:
+          proc `id`*(imm: Immutable[`tp`]): `ftp` =
+            result = imm.val.`id`
 
   result = newStmtList(getters)
   echo "RESULTS:\n", result.repr()

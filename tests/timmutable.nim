@@ -45,8 +45,14 @@ suite "immutable":
     check x.fieldB is Immutable[Foo]
     check x.fieldB.fieldA == 10
 
-  test "hasMut":
+  test "isObj":
 
+    check isObj(int) == false
+    check isObj(Foo) == true
+    check isObj(BazFoo) == true
+    check isObj(BazBar) == true
+
+  test "hasMut":
     check hasMut(int) == false
     check hasMut(Foo) == false
     check hasMut(BazFoo) == false
