@@ -9,12 +9,16 @@ type
   Bar = ref object
     fieldA*: int
 
-  Baz = object
+  BazFoo = object
     fieldB*: Foo
+
+  BazBar = object
+    fieldB*: BazBar
 
 immutable Foo
 immutable Bar
-immutable Baz
+immutable BazFoo
+immutable BazBar
 
 suite "immutable":
 
