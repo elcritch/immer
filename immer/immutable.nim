@@ -38,7 +38,7 @@ proc immHasMut*[T](tp: typedesc[T]): bool {.compileTime.} =
     var obj: T
     for v in fields(obj):
       echo "V: ", typeof(v)
-      if hasMut(typeof(v)):
+      if immHasMut(typeof(v)):
         return true
 
 template immRetType*(tp: typed): auto =
