@@ -4,13 +4,13 @@ type
   Immutable*[T] = object
     val: T
 
-  ImmutableCursor*[T] = object
+  ImmutableCursor[T] = object
     val {.cursor.}: T
 
 proc toImmutable*[T](val: sink T): Immutable[T] =
   Immutable[T](val: val)
 
-template toImmutableCursor*[T](val: T): ImmutableCursor[T] =
+template toImmutableCursor[T](val: T): ImmutableCursor[T] =
   ImmutableCursor[T](val: val)
 
 proc toCursor[T](imm: Immutable[T]): ImmutableCursor[T] =
@@ -23,7 +23,7 @@ proc getField(field: NimNode): tuple[name: NimNode, typ: NimNode, isPublic: bool
     result.isPublic = true
     result.name = field[0][1]
 
-proc isObj*[T](tp: typedesc[T]): bool {.compileTime.} =
+proc immIsObj*[T](tp: typedesc[T]): bool {.compileTime.} =
   when T is ref:
     return true
   elif T is object or T is ref or T is tuple:
@@ -31,7 +31,7 @@ proc isObj*[T](tp: typedesc[T]): bool {.compileTime.} =
   else:
     return false
 
-proc hasMut*[T](tp: typedesc[T]): bool {.compileTime.} =
+proc immHasMut*[T](tp: typedesc[T]): bool {.compileTime.} =
   when T is ref:
     return true
   elif T is object or T is ref or T is tuple:
@@ -54,7 +54,7 @@ template setImmutable*[R, T](ret: var R, val: T) =
     ret = val
 
 proc fromImmutableCursor*[T](imm: ImmutableCursor[T]): immRetType(T) =
-  when hasMut(imm):
+  when immHasMut(imm):
     result = Immutable[T](val: imm.val)
   else:
     result = imm.val
@@ -107,7 +107,7 @@ macro immutable*(tp: typed) =
     echo "FTP: ", ftp.treeRepr
     if field.isPublic:
       getters.add quote do:
-        when isObj(typeof(`ftp`)):
+        when immIsObj(typeof(`ftp`)):
           proc `id`*(imm: Immutable[`tp`]): Immutable[`ftp`] =
             result = toImmutable(imm.val.`id`)
           proc `id`*(imm: ImmutableCursor[`tp`]): ImmutableCursor[`ftp`] =

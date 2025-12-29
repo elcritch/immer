@@ -31,16 +31,16 @@ immutable BazBar
 suite "immutable types":
   test "isObj":
 
-    check isObj(int) == false
-    check isObj(Foo) == true
-    check isObj(BazFoo) == true
-    check isObj(BazBar) == true
+    check immIsObj(int) == false
+    check immIsObj(Foo) == true
+    check immIsObj(BazFoo) == true
+    check immIsObj(BazBar) == true
 
   test "hasMut":
-    check hasMut(int) == false
-    check hasMut(Foo) == false
-    check hasMut(BazFoo) == false
-    check hasMut(BazBar) == true
+    check immHasMut(int) == false
+    check immHasMut(Foo) == false
+    check immHasMut(BazFoo) == false
+    check immHasMut(BazBar) == true
 
 
 suite "immutable":
@@ -70,11 +70,6 @@ suite "immutable":
   test "wrapper cursor":
 
     var x = toImmutable(BazFoo(fieldB: Foo(fieldA: 13)))
-    #check x.toCursor.fieldB.fieldA == 13
-    #echo "..."
-    #let y = x.toCursor.fieldB
-    #echo "Y: ", typeof(y)
-    #echo "Y: ", y
 
     let z = x{fieldB.fieldA}
     echo "Z: ", z
