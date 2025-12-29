@@ -75,7 +75,6 @@ macro `{}`*[T](imm: Immutable[T], x: untyped): auto =
   elif x.kind == nnkIdent:
     result = newTree(nnkDotExpr, imm, x)
 
-
 macro immutable*(tp: typed) =
 
   let td = tp.getImpl()
