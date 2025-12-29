@@ -7,18 +7,18 @@ type
 proc toImmutable*[T](val: sink T): Immutable[T] =
   result = Immutable[T](val: val)
 
-proc getField(field: NimNode): tuple[name: string, kind: NimNode, isPublic: bool] =
+proc getField(field: NimNode): tuple[name: NimNode, typ: NimNode, isPublic: bool] =
   field.expectKind(nnkIdentDefs)
-  result.kind = field[1]
+  result.typ = field[1]
   if field[0].kind == nnkPostfix:
     result.isPublic = true
-    result.name = field[0][1].strVal
+    result.name = field[0][1]
 
 macro immutable*(tp: typed) =
   echo "\nImmutable Type: ", tp.treeRepr
 
   let td = tp.getImpl()
-  echo "Immutable Type:impl: ", td.treeRepr
+  #echo "Immutable Type:impl: ", td.treeRepr
   td.expectKind(nnkTypeDef)
   var recList = td[2]
   if recList.kind == nnkRefTy:
@@ -28,9 +28,17 @@ macro immutable*(tp: typed) =
   else:
     error("unexpected type: " & recList.repr)
 
-  echo "Immutable Type:recList: ", recList.treeRepr
+  #echo "Immutable Type:recList: ", recList.treeRepr
 
   for identDef in recList:
-    echo "Immutable Type:identDef : ", identDef .treeRepr
+    #echo "Immutable Type:identDef : ", identDef .treeRepr
     let field = identDef.getField()
     echo "Field: ", field
+    if field.isPublic:
+      let id = field.name
+      let ftp = field.typ
+      result.add quote do:
+        proc `id`*(val: Immutable[`tp`]): `ftp` =
+          val.`id`
+
+  echo "RESULTS:\n", result.repr()
