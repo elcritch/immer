@@ -9,9 +9,9 @@ type
   Bar = ref object
     fieldA*: int
 
-immutableType Foo
-immutableType Bar
-    
+immutable Foo
+immutable Bar
+
 suite "immutable":
 
   test "basics":
@@ -24,3 +24,4 @@ suite "immutable":
 
   test "wrapper":
 
+    let x = toImmutable(Foo(fieldA: 10))

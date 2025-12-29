@@ -7,6 +7,6 @@ type
 proc toImmutable*[T](val: sink T): Immutable[T] =
   result = Immutable[T](val: val)
 
-macro immutableType*(x: typed) =
+macro immutable*(x: typed) =
   echo "Immutable Type: ", x.treeRepr
 
