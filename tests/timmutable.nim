@@ -13,7 +13,7 @@ type
     fieldB*: Foo
 
   BazBar = object
-    fieldB*: BazBar
+    fieldB*: Bar
 
 immutable Foo
 immutable Bar
@@ -36,7 +36,7 @@ suite "immutable":
 
   test "wrapper":
 
-    let x = toImmutable(Baz(fieldB: Foo(fieldA: 10)))
+    let x = toImmutable(BazFoo(fieldB: Foo(fieldA: 10)))
 
     check not compiles(x.val)
     check not compiles(x.val.fieldA)
@@ -49,4 +49,6 @@ suite "immutable":
 
     check hasMut(int) == false
     check hasMut(Foo) == false
+    check hasMut(BazFoo) == false
+    check hasMut(BazBar) == true
 
