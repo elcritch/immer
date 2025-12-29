@@ -22,7 +22,7 @@ suite "immutable":
     check not compiles(y.val)
     check not compiles(y.val.fieldA)
 
-    y.fieldA = 30
+    #y.fieldA = 30
     check not compiles(y.fieldA = 10)
     check y.fieldA == 33
 

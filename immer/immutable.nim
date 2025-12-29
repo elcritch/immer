@@ -29,19 +29,25 @@ macro immutable*(tp: typed) =
     error("unexpected type: " & recList.repr)
 
   #echo "Immutable Type:recList: ", recList.treeRepr
-  result = newStmtList()
+  var childImmutes = newStmtList()
+  var getters = newStmtList()
 
   for identDef in recList:
     #echo "Immutable Type:identDef : ", identDef .treeRepr
     let field = identDef.getField()
     echo "Field: ", field
+    let id = field.name
+    let ftp = field.typ
+    echo "ID: ", id.treeRepr
+    echo "FTP: ", ftp.treeRepr
     if field.isPublic:
-      let id = field.name
-      let ftp = field.typ
-      echo "ID: ", id.treeRepr
-      echo "FTP: ", ftp.treeRepr
-      result.add quote do:
+      getters.add quote do:
+        proc `id`*(imm: Immutable[`tp`]): `ftp` =
+          imm.val.`id`
+    else:
+      getters.add quote do:
         proc `id`*(imm: Immutable[`tp`]): `ftp` =
           imm.val.`id`
 
+  result = newStmtList(getters)
   echo "RESULTS:\n", result.repr()
