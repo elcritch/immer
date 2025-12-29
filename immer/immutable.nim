@@ -43,5 +43,7 @@ macro immutable*(tp: typed) =
       result.add quote do:
         proc `id`*(imm: Immutable[`tp`]): `ftp` =
           imm.val.`id`
+        proc `id =`*(imm: var Immutable[`tp`], val: `ftp`) =
+          {.error: "cannot assign to immutable type: " & astToStr(Immutable[`tp`]).}
 
   echo "RESULTS:\n", result.repr()
