@@ -13,12 +13,8 @@ proc toImmutable*[T](val: sink T): Immutable[T] =
 template toImmutableCursor*[T](val: T): ImmutableCursor[T] =
   ImmutableCursor[T](val: val)
 
-proc `[]`*[T](imm: Immutable[T]): ImmutableCursor[T] =
+proc toCursor*[T](imm: Immutable[T]): ImmutableCursor[T] =
   result = ImmutableCursor[T](val: imm.val)
-
-macro `{}`*[T](imm: Immutable[T], x: untyped): auto =
-  echo "REF: ", x.treeRepr
-  result = newStmtList()
 
 proc getField(field: NimNode): tuple[name: NimNode, typ: NimNode, isPublic: bool] =
   field.expectKind(nnkIdentDefs)
@@ -56,6 +52,31 @@ template setImmutable*[R, T](ret: var R, val: T) =
     ret = toImmutable(val)
   else:
     ret = val
+
+proc fromImmutableCursor*[T](imm: ImmutableCursor[T]): immRetType(T) =
+  when hasMut(imm):
+    result = Immutable[T](val: imm.val)
+  else:
+    result = imm.val
+
+proc fromImmutableCursor*[T](imm: T): T =
+  result = imm
+
+macro `{}`*[T](imm: Immutable[T], x: untyped): auto =
+  echo "REF: ", x.treeRepr
+  result = newStmtList()
+
+  var parent = x
+  while parent.len() > 0 and parent[0].kind == nnkDotExpr:
+    parent = parent[0]
+
+  let y = parent[0]
+  let z = quote do: toCursor(`imm`)
+  parent[0] = newTree(nnkDotExpr, z, y)
+  result = quote do: fromImmutableCursor(`parent`)
+
+  echo "RESULT: ", result.treeRepr
+  echo "RESULT:code: ", result.repr
 
 macro immutable*(tp: typed) =
   echo "\nImmutable Type: ", tp.treeRepr
