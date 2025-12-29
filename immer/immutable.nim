@@ -15,7 +15,7 @@ proc getField(field: NimNode): tuple[name: string, kind: NimNode, isPublic: bool
     result.name = field[0][1].strVal
 
 macro immutable*(tp: typed) =
-  echo "Immutable Type: ", tp.treeRepr
+  echo "\nImmutable Type: ", tp.treeRepr
 
   let td = tp.getImpl()
   echo "Immutable Type:impl: ", td.treeRepr
